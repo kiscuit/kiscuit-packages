@@ -19,7 +19,17 @@ main{width:min(100%,510px);background:white;border:1px solid #f1d6e2;border-radi
 .launch{display:block;text-align:center;text-decoration:none;background:var(--pink);color:#35172b;font-size:22px;font-weight:850;border-radius:15px;padding:19px 15px;transition:filter .15s}
 .launch:hover{filter:brightness(.97)}
 .guide{color:var(--muted);font-size:13px;line-height:1.75;text-align:left;white-space:pre-line;margin:14px 0 0;width:100%}
-details{margin-top:28px;border-top:1px solid var(--line);padding-top:19px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.guide+details{margin-top:28px}
+.version{margin:12px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.notice{padding:10px 12px;background:#fff4f8;border-radius:9px;color:var(--deep);font-size:12px;line-height:1.65;margin:12px 0}
+.steps{padding-left:23px;margin:12px 0;color:var(--muted);font-size:13px;line-height:1.75}.steps li{padding-left:2px;margin:6px 0}
+.repo-path{font-weight:750;color:var(--text);font-size:13px;overflow-wrap:anywhere}
+.package-link,.download{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;margin:7px 0;border:1px solid var(--line);border-radius:9px;text-decoration:none;font-weight:750;font-size:13px;color:var(--deep);background:white}
+.download{justify-content:center;background:#fff0f6;border-color:#edcbdc;text-align:center;overflow-wrap:anywhere}.package-link:hover,.download:hover{background:#fce5ef}
+.release-link{font-size:12px;color:var(--deep);text-decoration:underline}
+.guide-image{display:block;margin:12px 0}.guide-image img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px}.guide-image:focus-visible,.package-link:focus-visible,.download:focus-visible,.release-link:focus-visible{outline:3px solid #9d4272;outline-offset:2px}
+[hidden]{display:none!important}
 summary{cursor:pointer;color:var(--deep);font-size:14px;font-weight:800;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:before{content:"▸ ";font-size:15px}
@@ -41,13 +51,37 @@ details[open] summary:before{content:"▾ "}
 </nav>
 <a class="launch" href="vcc://vpm/addRepo?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkiscuit%2Fkiscuit-packages%2Fmain%2Findex.json" id="launch">VCC 열기</a>
 <p class="guide" id="guide" aria-live="polite" style="display:block;width:100%;text-align:left!important;direction:ltr;">버튼을 누르면 VCC가 열립니다.\n저장소를 추가한 뒤 프로젝트에 최신 Kiscuit Hair Tool을 설치하세요.</p>
+<p class="version" id="version" role="status"></p>
+<p class="notice" id="auto-deps"></p>
 <details>
 <summary id="fallback-title">앱이 열리지 않나요?</summary>
-<p class="fallback" id="fallback-body">VCC에서 Add Repository를 선택한 뒤 아래 주소를 붙여넣으세요.</p>
+<p class="fallback" id="fallback-body">VCC를 직접 열고 저장소를 추가하세요.</p>
+<p class="repo-path" id="repo-path"></p>
 <div class="copyline">
 <code id="repository">https://raw.githubusercontent.com/kiscuit/kiscuit-packages/main/index.json</code>
 <button type="button" class="copy" id="copy">주소 복사</button>
 </div>
+<p class="fallback" id="fallback-confirm"></p>
+<div id="images-repo"></div>
+</details>
+<details>
+<summary id="deps-title"></summary>
+<p class="fallback" id="deps-body"></p>
+<a class="package-link" href="https://modular-avatar.nadena.dev/docs/intro" target="_blank" rel="noopener noreferrer">Modular Avatar <span aria-hidden="true">↗</span></a>
+<a class="package-link" href="https://ndmf.nadena.dev/" target="_blank" rel="noopener noreferrer">NDMF <span aria-hidden="true">↗</span></a>
+<a class="package-link" href="https://lilxyzw.github.io/vpm-repos/" target="_blank" rel="noopener noreferrer">lilToon <span aria-hidden="true">↗</span></a>
+<p class="fallback" id="deps-confirm"></p>
+<div id="images-deps"></div>
+</details>
+<details>
+<summary id="manual-title"></summary>
+<p class="fallback" id="manual-body"></p>
+<p class="notice" id="manual-warning"></p>
+<a class="download" id="download" hidden></a>
+<p class="fallback" id="download-status" role="status"></p>
+<a class="release-link" id="release-link" href="https://github.com/kiscuit/kiscuit-packages/releases" target="_blank" rel="noopener noreferrer"></a>
+<ol class="steps" id="manual-steps"></ol>
+<div id="images-manual"></div>
 </details>
 </main>
 <script>
@@ -65,8 +99,146 @@ en:{launch:"Open {app}",fallback:"App not opening?",body:"In {app}, select Add R
 guideAlcom:"Click the button to open ALCOM.\nConfirm adding the repository, then go to Projects → Manage and install the latest version of ‘Kiscuit Hair Tool’.",
 guideVcc:"Click the button to open VCC.\nConfirm adding the repository, then go to Projects → Manage Project and install the latest version of ‘Kiscuit Hair Tool’."}
 };
+const help={
+  "ko": {
+    "autoDeps": "필수 패키지는 VCC / ALCOM에서 함께 설치됩니다. 설치되지 않으면 아래 가이드를 확인해 주세요.",
+    "repoBody": "앱을 직접 열고 아래 메뉴로 이동하세요.",
+    "vccPath": "Settings → Packages → Add Repository",
+    "alcomPath": "저장소 (Repositories) → 저장소 추가 (Add Repository)",
+    "repoConfirm": "복사한 주소를 붙여넣고 저장소 추가를 승인한 뒤, 프로젝트에서 Kiscuit Hair Tool을 설치하세요.",
+    "depsTitle": "필수 패키지가 설치되지 않나요?",
+    "depsBody": "필수 패키지의 저장소가 등록되어 있지 않다면 아래 공식 사이트에서 저장소를 추가해 주세요.",
+    "depsConfirm": "같은 프로젝트에 필요한 패키지를 설치한 뒤 Kiscuit Hair Tool을 다시 설치해 주세요.",
+    "manualTitle": "수동 다운로드 및 설치 방법",
+    "manualBody": "VCC / ALCOM 방식으로 설치하기 어려운 경우에만 이용해 주세요.",
+    "manualWarning": "수동 설치 시 VPM 필수 패키지가 자동으로 설치되지 않을 수 있습니다. 먼저 위의 필수 패키지 설치 방법을 확인해 주세요.",
+    "steps": [
+      "최신 버전의 .tgz 파일을 다운로드합니다. (압축 해제하지 않음)",
+      "Unity → Window → Package Manager",
+      "왼쪽 상단 + → Add package from tarball",
+      "다운로드한 .tgz 파일을 선택합니다."
+    ],
+    "latest": "최신 공개 버전: {version}",
+    "loading": "최신 버전 확인 중…",
+    "none": "현재 공개된 정식 버전이 없습니다.",
+    "unavailable": "최신 버전을 확인할 수 없습니다. GitHub Releases에서 확인해 주세요.",
+    "noAsset": "현재 버전의 .tgz 파일을 확인할 수 없습니다.",
+    "download": "{version} 다운로드 (.tgz)",
+    "releases": "GitHub Releases에서 확인",
+    "imageAlt": "설치 가이드 이미지"
+  },
+  "ja": {
+    "autoDeps": "必要なパッケージはVCC / ALCOMで一緒にインストールされます。インストールできない場合は下のガイドをご確認ください。",
+    "repoBody": "アプリを直接開き、以下のメニューに進んでください。",
+    "vccPath": "Settings → Packages → Add Repository",
+    "alcomPath": "Repositories → Add Repository",
+    "repoConfirm": "コピーしたURLを貼り付けてリポジトリの追加を承認し、プロジェクトにKiscuit Hair Toolをインストールしてください。",
+    "depsTitle": "必要なパッケージがインストールされませんか？",
+    "depsBody": "必要なパッケージのリポジトリが未登録の場合は、以下の公式サイトから追加してください。",
+    "depsConfirm": "同じプロジェクトに必要なパッケージをインストールしてから、Kiscuit Hair Toolを再度インストールしてください。",
+    "manualTitle": "手動ダウンロード・インストール方法",
+    "manualBody": "VCC / ALCOMでのインストールが難しい場合のみご利用ください。",
+    "manualWarning": "手動インストールではVPMの必須パッケージが自動でインストールされない場合があります。先に上の必須パッケージのガイドをご確認ください。",
+    "steps": [
+      "最新版の.tgzファイルをダウンロードします（解凍不要）。",
+      "Unity → Window → Package Manager",
+      "左上の＋ → Add package from tarball",
+      "ダウンロードした.tgzファイルを選択します。"
+    ],
+    "latest": "最新公開バージョン: {version}",
+    "loading": "最新版を確認中…",
+    "none": "現在公開されている正式版はありません。",
+    "unavailable": "最新版を確認できません。GitHub Releasesをご確認ください。",
+    "noAsset": "このバージョンの.tgzファイルを確認できません。",
+    "download": "{version} ダウンロード (.tgz)",
+    "releases": "GitHub Releasesで確認",
+    "imageAlt": "インストールガイド画像"
+  },
+  "en": {
+    "autoDeps": "Required packages are installed together through VCC / ALCOM. If they are not installed, see the guide below.",
+    "repoBody": "Open the app manually and go to the following menu.",
+    "vccPath": "Settings → Packages → Add Repository",
+    "alcomPath": "Repositories → Add Repository",
+    "repoConfirm": "Paste the copied URL, confirm adding the repository, then install Kiscuit Hair Tool in your project.",
+    "depsTitle": "Required packages not installing?",
+    "depsBody": "If a required package repository is missing, add it from the official website below.",
+    "depsConfirm": "Install the required packages in the same project, then retry installing Kiscuit Hair Tool.",
+    "manualTitle": "Manual download and installation",
+    "manualBody": "Use this method only if installation through VCC / ALCOM is difficult.",
+    "manualWarning": "Manual installation may not automatically install required VPM packages. Check the required packages guide above first.",
+    "steps": [
+      "Download the latest .tgz file (do not extract it).",
+      "Unity → Window → Package Manager",
+      "Top-left + → Add package from tarball",
+      "Select the downloaded .tgz file."
+    ],
+    "latest": "Latest public version: {version}",
+    "loading": "Checking latest version…",
+    "none": "No public stable release is available yet.",
+    "unavailable": "Could not check the latest version. Please check GitHub Releases.",
+    "noAsset": "The .tgz file for this version could not be verified.",
+    "download": "Download {version} (.tgz)",
+    "releases": "View GitHub Releases",
+    "imageAlt": "Installation guide image"
+  }
+};
+// Add real screenshots later: {src:"../assets/guides/ko/vcc/repo-01.webp", alt:"..."}.
+// Each language/app can have its own array; common images can be reused.
+const guideImages={ja:{VCC:{},ALCOM:{}},ko:{VCC:{},ALCOM:{}},en:{VCC:{},ALCOM:{}}};
+const releasesUrl="https://github.com/kiscuit/kiscuit-packages/releases";
+let release={status:"loading"};
+const node=id=>document.getElementById(id);
+function renderImages(){
+  const t=help[lang], group=guideImages[lang][app]||{};
+  for(const key of ["repo","deps","manual"]){
+    const root=node("images-"+key);root.replaceChildren();
+    for(const item of group[key]||[]){
+      const a=document.createElement("a"), img=document.createElement("img");
+      a.className="guide-image";a.href=item.src;a.target="_blank";a.rel="noopener noreferrer";
+      img.src=item.src;img.alt=item.alt||t.imageAlt;img.loading="lazy";
+      img.addEventListener("error",()=>a.remove(),{once:true});a.append(img);root.append(a);
+    }
+  }
+}
+function releaseAsset(data){
+  if(!data||data.draft||data.prerelease||typeof data.tag_name!=="string"||!data.tag_name)return null;
+  const prefix=releasesUrl+"/download/"+encodeURIComponent(data.tag_name)+"/";
+  const assets=(Array.isArray(data.assets)?data.assets:[]).filter(a=>a&&typeof a.name==="string"&&/\.tgz$/i.test(a.name)&&a.state==="uploaded"&&typeof a.browser_download_url==="string"&&a.browser_download_url.startsWith(prefix));
+  if(assets.length===1)return assets[0];
+  const matching=assets.filter(a=>/^com\.kiscuit\.hair-tool(?:[-_.]|$)/i.test(a.name));
+  return matching.length===1?matching[0]:null;
+}
+function renderRelease(){
+  const t=help[lang], status=node("download-status"), download=node("download");
+  download.hidden=true;download.removeAttribute("href");download.textContent="";
+  node("release-link").textContent=t.releases;
+  node("version").textContent=release.version?t.latest.replace("{version}",release.version):t[release.status];
+  status.textContent=release.status==="ready"?"":t[release.status];
+  node("release-link").href=release.url||releasesUrl;
+  if(release.status==="ready"){
+    download.textContent=t.download.replace("{version}",release.version);
+    download.href=release.asset;
+    download.hidden=false;
+  }
+}
+async function checkLatest(){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch("https://api.github.com/repos/kiscuit/kiscuit-packages/releases/latest",{headers:{Accept:"application/vnd.github+json"},cache:"no-store",signal:controller.signal});
+    if(response.status===404){release={status:"none"};return;}
+    if(!response.ok)throw Error("release lookup");
+    const data=await response.json();
+    if(!data||data.draft||data.prerelease||typeof data.tag_name!=="string"||!data.tag_name)throw Error("invalid release");
+    const version=data.tag_name.startsWith("v")?data.tag_name:"v"+data.tag_name;
+    const url=releasesUrl+"/tag/"+encodeURIComponent(data.tag_name);
+    const asset=releaseAsset(data);
+    release=asset?{status:"ready",version,url,asset:asset.browser_download_url}:{status:"noAsset",version,url};
+  }catch(e){release={status:"unavailable"};}
+  finally{clearTimeout(timer);renderRelease();}
+}
 const browserLang=(navigator.language||"en").toLowerCase();
-let lang=query.has("lang")&&translations[query.get("lang")]?query.get("lang"):(browserLang.startsWith("ja")?"ja":browserLang.startsWith("ko")?"ko":"en");
+let lang=["ja","ko","en"].includes(query.get("lang"))?query.get("lang"):(browserLang.startsWith("ja")?"ja":browserLang.startsWith("ko")?"ko":"en");
 function render(){
 const t=translations[lang], fill=s=>s.replaceAll("{app}",app);
 document.documentElement.lang=lang;
@@ -76,7 +248,20 @@ const guide=document.getElementById("guide");
 guide.textContent=app==="ALCOM"?t.guideAlcom:t.guideVcc;
 guide.style.setProperty("text-align","left","important");
 document.getElementById("fallback-title").textContent=t.fallback;
-document.getElementById("fallback-body").textContent=fill(t.body);
+const h=help[lang];
+node("fallback-body").textContent=h.repoBody;
+node("repo-path").textContent=app==="ALCOM"?h.alcomPath:h.vccPath;
+node("fallback-confirm").textContent=h.repoConfirm;
+node("auto-deps").textContent=h.autoDeps;
+node("deps-title").textContent=h.depsTitle;
+node("deps-body").textContent=h.depsBody;
+node("deps-confirm").textContent=h.depsConfirm;
+node("manual-title").textContent=h.manualTitle;
+node("manual-body").textContent=h.manualBody;
+node("manual-warning").textContent=h.manualWarning;
+node("manual-steps").replaceChildren(...h.steps.map(s=>{const li=document.createElement("li");li.textContent=s;return li;}));
+renderImages();
+renderRelease();
 document.getElementById("copy").textContent=t.copy;
 document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang?"true":"false"));
 }
@@ -86,6 +271,7 @@ try{await navigator.clipboard.writeText(document.getElementById("repository").te
 catch(e){prompt(translations[lang].copy,document.getElementById("repository").textContent)}
 });
 render();
+checkLatest();
 })();
 </script>
 </body>
