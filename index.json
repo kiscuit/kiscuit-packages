@@ -6,24 +6,6 @@
   "packages": {
     "com.kiscuit.hair-tool": {
       "versions": {
-        "1.0.1": {
-          "name": "com.kiscuit.hair-tool",
-          "version": "1.0.1",
-          "displayName": "Kiscuit Hair Tool",
-          "description": "Kiscuit Hair setup, preset, preview and automatic physics editor tools for VRChat hair assets.",
-          "unity": "2022.3",
-          "author": {
-            "name": "Kiscuit",
-            "email": "kiscuittt@gmail.com"
-          },
-          "vpmDependencies": {
-            "nadena.dev.modular-avatar": ">=1.18.7 <2.0.0",
-            "jp.lilxyzw.liltoon": ">=2.3.4 <3.0.0",
-            "com.vrchat.avatars": ">=3.10.6 <4.0.0"
-          },
-          "url": "https://github.com/kiscuit/kiscuit-packages/releases/download/v1.0.1/com.kiscuit.hair-tool-1.0.1.zip",
-          "zipSHA256": "76e71556184ce303dba8e0c6555785b6b9bb6644e1b270a826af3ef81f2e6270"
-        },
         "1.0.0": {
           "name": "com.kiscuit.hair-tool",
           "version": "1.0.0",
@@ -99,9 +81,5 @@
     },
     "alert_duration": 2.0,
     "alert_button_color": ""
-  },
-  "kiscuitUpdateNotice": {
-    "version": "1.0.1",
-    "zip_sha256": "76e71556184ce303dba8e0c6555785b6b9bb6644e1b270a826af3ef81f2e6270"
   }
 }
