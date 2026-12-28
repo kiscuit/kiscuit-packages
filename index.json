@@ -151,5 +151,9 @@
     },
     "alert_duration": 2.0,
     "alert_button_color": ""
+  },
+  "kiscuitUpdateNotice": {
+    "version": "1.0.1",
+    "zip_sha256": "76e71556184ce303dba8e0c6555785b6b9bb6644e1b270a826af3ef81f2e6270"
   }
 }
